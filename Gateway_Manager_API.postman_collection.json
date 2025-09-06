@@ -1,0 +1,574 @@
+{
+  "info": {
+    "name": "Gateway Manager API",
+    "description": "A comprehensive REST API for managing IoT gateways and their associated devices. This collection includes all CRUD operations, device management, and validation examples.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "gatewayId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "deviceId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Gateway Management",
+      "item": [
+        {
+          "name": "Create Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('gatewayId', response.id);",
+                  "    pm.test('Gateway created successfully', function () {",
+                  "        pm.expect(response).to.have.property('id');",
+                  "        pm.expect(response).to.have.property('serial_number');",
+                  "        pm.expect(response).to.have.property('name');",
+                  "        pm.expect(response).to.have.property('ipv4_address');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serial_number\": \"GW-001-2024\",\n  \"name\": \"Main Office Gateway\",\n  \"ipv4_address\": \"192.168.1.100\",\n  \"status\": \"active\",\n  \"location\": \"Building A - Floor 1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            },
+            "description": "Creates a new gateway with the provided details. All fields except status and location are required."
+          },
+          "response": [
+            {
+              "name": "Successful Gateway Creation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"serial_number\": \"GW-001-2024\",\n  \"name\": \"Main Office Gateway\",\n  \"ipv4_address\": \"192.168.1.100\",\n  \"status\": \"active\",\n  \"location\": \"Building A - Floor 1\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/gateways",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["gateways"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"serial_number\": \"GW-001-2024\",\n  \"name\": \"Main Office Gateway\",\n  \"ipv4_address\": \"192.168.1.100\",\n  \"status\": \"active\",\n  \"location\": \"Building A - Floor 1\",\n  \"created_at\": \"2024-01-15T10:30:00.000Z\",\n  \"updated_at\": \"2024-01-15T10:30:00.000Z\",\n  \"devices\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Gateways",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is an array', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an('array');",
+                  "});",
+                  "",
+                  "if (pm.response.json().length > 0) {",
+                  "    pm.collectionVariables.set('gatewayId', pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            },
+            "description": "Retrieves all gateways with their associated devices and device types."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Gateway by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains gateway data', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response).to.have.property('serial_number');",
+                  "    pm.expect(response).to.have.property('name');",
+                  "    pm.expect(response).to.have.property('ipv4_address');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            },
+            "description": "Retrieves a specific gateway by its ID with all associated devices."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Gateway updated successfully', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response.name).to.eql('Updated Gateway Name');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Gateway Name\",\n  \"status\": \"inactive\",\n  \"location\": \"New Location\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            },
+            "description": "Updates an existing gateway. All fields are optional."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Gateway deleted successfully', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('affected');",
+                  "    pm.expect(response.affected).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            },
+            "description": "Deletes a gateway. Note: Gateway cannot be deleted if it has attached devices."
+          },
+          "response": []
+        }
+      ],
+      "description": "Complete CRUD operations for gateway management"
+    },
+    {
+      "name": "Device Management",
+      "item": [
+        {
+          "name": "Get All Devices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is an array', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an('array');",
+                  "});",
+                  "",
+                  "if (pm.response.json().length > 0) {",
+                  "    pm.collectionVariables.set('deviceId', pm.response.json()[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices"]
+            },
+            "description": "Retrieves all devices with their device types and gateway associations."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Available Devices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is an array', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('All devices are available (not attached to any gateway)', function () {",
+                  "    const response = pm.response.json();",
+                  "    response.forEach(device => {",
+                  "        pm.expect(device.gateway_id).to.be.null;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/devices/available",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "available"]
+            },
+            "description": "Retrieves all devices that are not currently attached to any gateway."
+          },
+          "response": []
+        }
+      ],
+      "description": "Device retrieval operations"
+    },
+    {
+      "name": "Gateway-Device Operations",
+      "item": [
+        {
+          "name": "Attach Device to Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Device attached successfully', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response.devices).to.be.an('array');",
+                  "    const deviceAttached = response.devices.find(device => device.id === pm.collectionVariables.get('deviceId'));",
+                  "    pm.expect(deviceAttached).to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            },
+            "description": "Attaches a device to a gateway. Maximum 10 devices per gateway."
+          },
+          "response": []
+        },
+        {
+          "name": "Detach Device from Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Device detached successfully', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    const deviceStillAttached = response.devices.find(device => device.id === pm.collectionVariables.get('deviceId'));",
+                  "    pm.expect(deviceStillAttached).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices/{{deviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices", "{{deviceId}}"]
+            },
+            "description": "Detaches a device from a gateway."
+          },
+          "response": []
+        }
+      ],
+      "description": "Operations for managing device-gateway relationships"
+    },
+    {
+      "name": "Validation Examples",
+      "item": [
+        {
+          "name": "Create Gateway - Invalid IPv4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serial_number\": \"GW-002-2024\",\n  \"name\": \"Test Gateway\",\n  \"ipv4_address\": \"invalid-ip\",\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            },
+            "description": "Example of validation error for invalid IPv4 address"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Gateway - Missing Required Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Gateway\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways"]
+            },
+            "description": "Example of validation error for missing required fields"
+          },
+          "response": []
+        },
+        {
+          "name": "Attach Device - Invalid UUID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"invalid-uuid\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            },
+            "description": "Example of validation error for invalid device UUID"
+          },
+          "response": []
+        }
+      ],
+      "description": "Examples demonstrating API validation and error handling"
+    },
+    {
+      "name": "Error Scenarios",
+      "item": [
+        {
+          "name": "Get Gateway - Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "00000000-0000-0000-0000-000000000000"]
+            },
+            "description": "Example of 404 error when gateway is not found"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Gateway with Devices",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}"]
+            },
+            "description": "Example of 400 error when trying to delete gateway with attached devices"
+          },
+          "response": []
+        },
+        {
+          "name": "Attach Device - Gateway Full",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/gateways/{{gatewayId}}/devices",
+              "host": ["{{baseUrl}}"],
+              "path": ["gateways", "{{gatewayId}}", "devices"]
+            },
+            "description": "Example of 400 error when gateway already has 10 devices (maximum limit)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Common error scenarios and their expected responses"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set default values if not already set",
+          "if (!pm.collectionVariables.get('baseUrl')) {",
+          "    pm.collectionVariables.set('baseUrl', 'http://localhost:3000/api');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test to check if API is responding",
+          "pm.test('API is responding', function () {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 404, 409]);",
+          "});",
+          "",
+          "// Log response time",
+          "pm.test('Response time is acceptable', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});"
+        ]
+      }
+    }
+  ]
+}
