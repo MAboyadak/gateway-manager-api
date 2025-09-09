@@ -53,7 +53,7 @@ The Gateway Manager API is designed to manage IoT infrastructure by providing ce
    NODE_ENV=development
    PORT=3000
    DB_HOST=localhost
-   DB_PORT=5501
+   DB_PORT=5432
    DB_USERNAME=postgres
    DB_PASSWORD=postgres
    DB_NAME=gateway_manager
